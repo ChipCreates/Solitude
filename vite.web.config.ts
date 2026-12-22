@@ -31,6 +31,30 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,wasm,mp3}"],
+        // Oversized art (>2 MiB Workbox precache limit) is excluded from
+        // precache and served via the runtime cache below instead, so the
+        // service worker builds and these assets still work offline after
+        // their first load. Precaching everything would be ~191 MB.
+        globIgnores: [
+          "assets/cards/the_guilded_mystery/**",
+          "assets/cards/{jack,queen,king,joker}.svg",
+          "assets/solitude-logo.svg",
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && url.pathname.includes("/assets/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "solitude-assets",
+              expiration: {
+                maxEntries: 300,
+                maxAgeSeconds: 60 * 60 * 24 * 365,
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

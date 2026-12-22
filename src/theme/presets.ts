@@ -99,6 +99,18 @@ export const THEME_PRESETS: Record<string, ThemePreset> = {
     sfxSetId: "mystic",
     musicTrackId: "aces_at_dawn",
   },
+  grey_harbor_pack: {
+    id: "grey_harbor_pack",
+    name: "Grey Harbor",
+    tableColor: "#0d1b2e",
+    tableGradientEnd: "#060d18",
+    accentColor: "#e8a33d",
+    cardFaceOverlay: "#0a1424",
+    defaultOverlayIntensity: 0.05,
+    cardBackPatternId: "grey_harbor",
+    sfxSetId: "classic",
+    musicTrackId: "velvet_at_seven",
+  },
 };
 
 export interface ThemePackSetters {
