@@ -3,6 +3,9 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  // Served from the GitHub Pages project subpath
+  // https://chipcreates.github.io/Solitude/
+  base: "/Solitude/",
   plugins: [
     react(),
     VitePWA({
@@ -38,6 +41,8 @@ export default defineConfig({
         globIgnores: [
           "assets/cards/the_guilded_mystery/**",
           "assets/cards/{jack,queen,king,joker}.svg",
+          "assets/cards/back_{botanical,diamond_classic,navy_gold,red_lattice}.png",
+          "assets/cards/card_back_{celestial,dragon}_*.png",
           "assets/solitude-logo.svg",
         ],
         runtimeCaching: [

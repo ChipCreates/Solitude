@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { assetUrl } from "../utils/assetUrl";
 
 interface SplashPageProps {
   onLoadComplete: () => void;
@@ -38,7 +39,7 @@ export const SplashPage: React.FC<SplashPageProps> = ({ onLoadComplete }) => {
       position: "fixed",
       inset: 0,
       backgroundColor: "#1a1a1a",
-      backgroundImage: "url('/assets/solitude-bg.webp')",
+      backgroundImage: `url(${assetUrl("assets/solitude-bg.webp")})`,
       backgroundSize: "cover",
       backgroundPosition: "center",
       display: "flex",
@@ -47,7 +48,7 @@ export const SplashPage: React.FC<SplashPageProps> = ({ onLoadComplete }) => {
       justifyContent: "center",
       zIndex: 9999
     }}>
-      <img src="/assets/solitude-logo.svg" alt="Solitude Logo" style={{ width: "200px", maxWidth: "80%", marginBottom: "24px" }} />
+      <img src={assetUrl("assets/solitude-logo.svg")} alt="Solitude Logo" style={{ width: "200px", maxWidth: "80%", marginBottom: "24px" }} />
       <h1 style={{ fontFamily: "Georgia, serif", fontSize: "48px", color: "white", letterSpacing: "2px", textShadow: "0 2px 8px rgba(0,0,0,0.8)", margin: 0, marginBottom: "48px" }}>
         Solitude
       </h1>

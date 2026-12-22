@@ -1,4 +1,5 @@
 import React from "react";
+import { assetUrl } from "../utils/assetUrl";
 
 interface IconProps {
   size?: number;
@@ -70,35 +71,35 @@ export const GraphicPlusIcon: React.FC<IconProps> = ({ size = 26, className, sty
  * High-DPI WebP/PNG Graphic Asset
  */
 export const GraphicKeyIcon: React.FC<IconProps> = ({ size = 26, className, style }) =>
-  renderImageIcon("/assets/icons/solver.webp", "/assets/icons/solver.png", "Solver", size, 0.9, className, style);
+  renderImageIcon(assetUrl("assets/icons/solver.webp"), assetUrl("assets/icons/solver.png"), "Solver", size, 0.9, className, style);
 
 /**
  * Solitude Theme - Hint Lightbulb Icon
  * High-DPI WebP/PNG Graphic Asset
  */
 export const GraphicHintIcon: React.FC<IconProps> = ({ size = 26, className, style }) =>
-  renderImageIcon("/assets/icons/hint.webp", "/assets/icons/hint.png", "Hint", size, 0.75, className, style);
+  renderImageIcon(assetUrl("assets/icons/hint.webp"), assetUrl("assets/icons/hint.png"), "Hint", size, 0.75, className, style);
 
 /**
  * Solitude Theme - Undo Icon
  * High-DPI WebP/PNG Graphic Asset
  */
 export const GraphicUndoIcon: React.FC<IconProps> = ({ size = 26, className, style }) =>
-  renderImageIcon("/assets/icons/undo.webp", "/assets/icons/undo.png", "Undo", size, 0.95, className, style);
+  renderImageIcon(assetUrl("assets/icons/undo.webp"), assetUrl("assets/icons/undo.png"), "Undo", size, 0.95, className, style);
 
 /**
  * Solitude Theme - Emporium Store Icon
  * Widened container to present the full canopy width of the store asset
  */
 export const GraphicStoreIcon: React.FC<IconProps> = ({ size = 26, className, style }) =>
-  renderImageIcon("/assets/icons/emporium.webp", "/assets/icons/emporium.png", "Emporium", size, 1.35, className, style);
+  renderImageIcon(assetUrl("assets/icons/emporium.webp"), assetUrl("assets/icons/emporium.png"), "Emporium", size, 1.35, className, style);
 
 /**
  * Solitude Theme - Trophies Icon
  * High-DPI WebP/PNG Graphic Asset
  */
 export const GraphicTrophyIcon: React.FC<IconProps> = ({ size = 26, className, style }) =>
-  renderImageIcon("/assets/icons/trophies.webp", "/assets/icons/trophies.png", "Trophies", size, 1.0, className, style);
+  renderImageIcon(assetUrl("assets/icons/trophies.webp"), assetUrl("assets/icons/trophies.png"), "Trophies", size, 1.0, className, style);
 
 /**
  * Solitude Theme - Settings Icon
@@ -184,7 +185,7 @@ export const GraphicHomeIcon: React.FC<IconProps> = ({ size = 26, className, sty
  * High-DPI WebP/PNG Graphic Asset
  */
 export const GraphicPowerUpIcon: React.FC<IconProps> = ({ size = 26, className, style }) =>
-  renderImageIcon("/assets/icons/power-up.webp", "/assets/icons/power-up.png", "Power-ups", size, 1.0, className, style);
+  renderImageIcon(assetUrl("assets/icons/power-up.webp"), assetUrl("assets/icons/power-up.png"), "Power-ups", size, 1.0, className, style);
 export const GraphicZapIcon = GraphicPowerUpIcon;
 
 /**

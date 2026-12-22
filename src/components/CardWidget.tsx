@@ -1,4 +1,5 @@
 import React from 'react';
+import { assetUrl } from "../utils/assetUrl";
 
 export interface CardWidgetProps {
   id: number;
@@ -18,13 +19,13 @@ export interface CardWidgetProps {
 
 export const getBackPatternCss = (pattern: string) => {
   switch (pattern) {
-    case 'bicycle': return `url(/assets/cards/back_bicycle.png)`;
-    case 'filigree': return `url(/assets/cards/back_filigree.png)`;
-    case 'botanical': return `url(/assets/cards/back_botanical.png)`;
-    case 'mystic': return `url(/assets/cards/back_mystic.png)`;
-    case 'dragon': return `url(/assets/cards/card_back_dragon_1787130558476.png)`;
-    case 'celestial': return `url(/assets/cards/card_back_celestial_1787130567064.png)`;
-    case 'grey_harbor': return `url(/assets/cards/back_grey_harbor.png)`;
+    case 'bicycle': return `url(${assetUrl("assets/cards/back_bicycle.png")})`;
+    case 'filigree': return `url(${assetUrl("assets/cards/back_filigree.png")})`;
+    case 'botanical': return `url(${assetUrl("assets/cards/back_botanical.png")})`;
+    case 'mystic': return `url(${assetUrl("assets/cards/back_mystic.png")})`;
+    case 'dragon': return `url(${assetUrl("assets/cards/card_back_dragon_1787130558476.png")})`;
+    case 'celestial': return `url(${assetUrl("assets/cards/card_back_celestial_1787130567064.png")})`;
+    case 'grey_harbor': return `url(${assetUrl("assets/cards/back_grey_harbor.png")})`;
     case 'crosshatch':
       return `linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1)), linear-gradient(-45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1))`;
     case 'dots':
@@ -255,7 +256,7 @@ const CardWidgetComponent: React.FC<CardWidgetProps> = ({
                 ) : isFaceCard ? (
                   <div style={{ position: 'absolute', left: 0, bottom: 0, width: '92%', height: '82%' }}>
                     {/* Source art faces left; mirrored so it faces into the card. */}
-                    <img src={`/assets/cards/${faceAsset}`} alt={rankStr} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'left bottom', transform: 'scaleX(-1)' }} />
+                    <img src={assetUrl(`assets/cards/${faceAsset}`)} alt={rankStr} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'left bottom', transform: 'scaleX(-1)' }} />
                   </div>
                 ) : (
                   <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: '15%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
@@ -283,7 +284,7 @@ const CardWidgetComponent: React.FC<CardWidgetProps> = ({
                 <div style={{ position: 'absolute', top: '7%', bottom: '7%', left: '12%', right: '12%' }}>
                   {(isFaceCard || (rank === 1 && suit === 3)) ? (
                     <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                      <img src={`/assets/cards/${faceAsset}`} alt={rankStr} style={{ width: '100%', height: '100%', objectFit: 'contain', transform: 'scaleX(-1)' }} />
+                      <img src={assetUrl(`assets/cards/${faceAsset}`)} alt={rankStr} style={{ width: '100%', height: '100%', objectFit: 'contain', transform: 'scaleX(-1)' }} />
                     </div>
                   ) : rank === 1 ? (
                     <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
