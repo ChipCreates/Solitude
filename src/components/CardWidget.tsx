@@ -24,6 +24,7 @@ export const getBackPatternCss = (pattern: string) => {
     case 'mystic': return `url(/assets/cards/back_mystic.png)`;
     case 'dragon': return `url(/assets/cards/card_back_dragon_1787130558476.png)`;
     case 'celestial': return `url(/assets/cards/card_back_celestial_1787130567064.png)`;
+    case 'grey_harbor': return `url(/assets/cards/back_grey_harbor.png)`;
     case 'crosshatch':
       return `linear-gradient(45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1)), linear-gradient(-45deg, rgba(255,255,255,0.1) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.1) 75%, rgba(255,255,255,0.1))`;
     case 'dots':
@@ -43,7 +44,8 @@ export const getBackPatternSize = (pattern: string) => {
     case 'botanical':
     case 'mystic':
     case 'dragon':
-    case 'celestial': return '100% 100%';
+    case 'celestial':
+    case 'grey_harbor': return '100% 100%';
     case 'crosshatch': return '20px 20px';
     case 'dots': return '20px 20px';
     case 'waves': return '40px 40px';
@@ -59,7 +61,8 @@ export const getBackPatternPosition = (pattern: string) => {
     case 'botanical':
     case 'mystic':
     case 'dragon':
-    case 'celestial': return 'center';
+    case 'celestial':
+    case 'grey_harbor': return 'center';
     case 'dots': return '0 0, 10px 10px';
     case 'crosshatch': return '0 0, 10px 10px';
     default: return '0 0';
