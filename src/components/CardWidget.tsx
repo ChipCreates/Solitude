@@ -70,11 +70,67 @@ export const getBackPatternPosition = (pattern: string) => {
   }
 };
 
+export interface CompactCardMetrics {
+  rankFontSize: number;
+  cornerPipSize: number;
+  centerPipSize: number;
+  insetTop: number;
+  insetSide: number;
+}
+
+export const getCompactCardMetrics = (
+  width: number,
+  height: number,
+  rank: number
+): CompactCardMetrics => {
+  const rankFontSize = Math.round(Math.max(11, Math.min(20, width * 0.34)));
+  const cornerPipSize = Math.round(Math.max(9, Math.min(16, width * 0.27)));
+  const centerPipSize =
+    rank === 1
+      ? Math.round(Math.min(width * 0.56, height * 0.42))
+      : Math.round(Math.min(width * 0.48, height * 0.36));
+  const insetTop = Math.max(2, Math.round(height * 0.04));
+  const insetSide = Math.max(3, Math.round(width * 0.07));
+  return { rankFontSize, cornerPipSize, centerPipSize, insetTop, insetSide };
+};
+
+const SuitPip: React.FC<{ suit: number; size: number; color: string; style?: React.CSSProperties }> = ({
+  suit,
+  size,
+  color,
+  style,
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill={color}
+    aria-hidden="true"
+    style={{ display: 'block', flexShrink: 0, userSelect: 'none', ...style }}
+  >
+    {suit === 0 && (
+      <path d="M12 21.5 C12 21.5 3 15.2 3 8.8 C3 5.5 5.5 3 8.5 3 C10.3 3 11.4 4.1 12 5.3 C12.6 4.1 13.7 3 15.5 3 C18.5 3 21 5.5 21 8.8 C21 15.2 12 21.5 12 21.5 Z" />
+    )}
+    {suit === 1 && <path d="M12 2 L20 12 L12 22 L4 12 Z" />}
+    {suit === 2 && (
+      <>
+        <circle cx="12" cy="7.2" r="4.1" />
+        <circle cx="7.4" cy="13.2" r="4.1" />
+        <circle cx="16.6" cy="13.2" r="4.1" />
+        <path d="M11 13 C11 16.5 10.2 19.5 8.5 21.5 L15.5 21.5 C13.8 19.5 13 16.5 13 13 Z" />
+      </>
+    )}
+    {suit === 3 && (
+      <path d="M12 2 C12 2 3.5 9.2 3.5 14.2 C3.5 17 5.7 18.8 8.2 18.8 C9.8 18.8 11 17.9 11.5 16.8 C11.4 18.6 10.5 20.3 8.8 21.8 L15.2 21.8 C13.5 20.3 12.6 18.6 12.5 16.8 C13 17.9 14.2 18.8 15.8 18.8 C18.3 18.8 20.5 17 20.5 14.2 C20.5 9.2 12 2 12 2 Z" />
+    )}
+  </svg>
+);
+
 const getDesktopPipSize = (rank: number, height: number): number => {
-  if (rank === 1) return Math.max(34, height * 0.46);
-  if (rank <= 3) return Math.max(20, Math.min(36, height * 0.28));
-  if (rank <= 6) return Math.max(17, Math.min(28, height * 0.23));
-  return Math.max(14, Math.min(22, height * 0.19));
+  if (rank === 1) return Math.max(30, height * 0.42);
+  if (rank <= 3) return Math.max(16, Math.min(32, height * 0.24));
+  if (rank <= 6) return Math.max(14, Math.min(24, height * 0.19));
+  return Math.max(11, Math.min(19, height * 0.15));
 };
 
 const getDesktopPipPositions = (rank: number): { x: number; y: number; invert?: boolean }[] => {
@@ -173,10 +229,9 @@ const CardWidgetComponent: React.FC<CardWidgetProps> = ({
   const isRed = suit === 0 || suit === 1;
   const suitColor = isRed ? "#e00000" : "#000000";
   const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-  const suits = ["♥", "♦", "♣", "♠"];
   const rankStr = ranks[rank - 1];
-  const suitStr = suits[suit];
   const compact = width < 80;
+  const compactMetrics = compact ? getCompactCardMetrics(width, height, rank) : null;
 
   const isFaceCard = rank >= 11;
   let faceAsset = '';
@@ -187,6 +242,9 @@ const CardWidgetComponent: React.FC<CardWidgetProps> = ({
 
   // Gloss gradient
   const glossGradient = "linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.05) 50%, rgba(0,0,0,0.05) 51%, rgba(0,0,0,0.15) 100%)";
+
+  const desktopCornerRankSize = Math.max(11, Math.min(16, height * 0.14));
+  const desktopCornerPipSize = Math.round(Math.max(10, Math.min(14, height * 0.12)));
 
   return (
     <div 
@@ -224,43 +282,40 @@ const CardWidgetComponent: React.FC<CardWidgetProps> = ({
         >
           {/* Card Content */}
           <div style={{ position: 'absolute', width: '100%', height: '100%', padding: compact ? 0 : '2px' }}>
-            {compact ? (
-              // Mobile / compact layout matching reference:
-              // Rank on top-left, Suit on top-right, and a large centered pip or face art below (or overflowing lower-right pip for Aces).
+            {compact && compactMetrics ? (
+              // Mobile / compact layout:
+              // Rank on top-left, crisp SVG suit pip on top-right, and a cleanly proportioned
+              // centered pip or court illustration in the lower body so nothing overlaps the index.
               <div style={{ position: 'relative', width: '100%', height: '100%', color: suitColor }}>
                 <div style={{
                   position: 'absolute',
-                  top: Math.max(1, height * 0.01),
-                  left: Math.max(3, width * 0.04),
+                  top: compactMetrics.insetTop,
+                  left: compactMetrics.insetSide,
                   fontWeight: 900,
                   fontFamily: 'Manrope, sans-serif',
-                  fontSize: Math.max(16, height * 0.28),
-                  lineHeight: 1
+                  fontSize: compactMetrics.rankFontSize,
+                  letterSpacing: rank === 10 ? '-0.07em' : undefined,
+                  lineHeight: 1,
+                  userSelect: 'none',
                 }}>
                   {rankStr}
                 </div>
                 <div style={{
                   position: 'absolute',
-                  top: Math.max(1, height * 0.01),
-                  right: Math.max(3, width * 0.04),
-                  fontSize: Math.max(16, height * 0.28),
-                  lineHeight: 1
+                  top: compactMetrics.insetTop + Math.max(0, Math.round((compactMetrics.rankFontSize - compactMetrics.cornerPipSize) / 2)),
+                  right: compactMetrics.insetSide,
                 }}>
-                  {suitStr}
+                  <SuitPip suit={suit} size={compactMetrics.cornerPipSize} color={suitColor} />
                 </div>
 
-                {rank === 1 ? (
-                  <div style={{ position: 'absolute', right: '-22%', bottom: '-15%', width: '110%', height: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'flex-end', overflow: 'hidden' }}>
-                    <span style={{ fontSize: height * 1.35, lineHeight: 0.8, transform: 'translate(22%, 10%)', userSelect: 'none' }}>{suitStr}</span>
-                  </div>
-                ) : isFaceCard ? (
-                  <div style={{ position: 'absolute', left: 0, bottom: 0, width: '92%', height: '82%' }}>
+                {isFaceCard ? (
+                  <div style={{ position: 'absolute', left: '4%', right: '4%', top: '28%', bottom: '2%' }}>
                     {/* Source art faces left; mirrored so it faces into the card. */}
-                    <img src={assetUrl(`assets/cards/${faceAsset}`)} alt={rankStr} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'left bottom', transform: 'scaleX(-1)' }} />
+                    <img src={assetUrl(`assets/cards/${faceAsset}`)} alt={rankStr} style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'center bottom', transform: 'scaleX(-1)' }} />
                   </div>
                 ) : (
-                  <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, top: '15%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                    <span style={{ fontSize: height * 0.85, lineHeight: 1, userSelect: 'none' }}>{suitStr}</span>
+                  <div style={{ position: 'absolute', left: '10%', right: '10%', top: '32%', bottom: '8%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <SuitPip suit={suit} size={compactMetrics.centerPipSize} color={suitColor} />
                   </div>
                 )}
               </div>
@@ -269,45 +324,42 @@ const CardWidgetComponent: React.FC<CardWidgetProps> = ({
               // Smaller corner ranks + authentic multi-pip grid layouts (e.g. 3x3 for 9, 1 column of 2 for 2, etc.)
               <div style={{ position: 'relative', width: '100%', height: '100%', color: suitColor }}>
                 {/* Top-left corner index */}
-                <div style={{ position: 'absolute', top: 4, left: 5, color: suitColor, display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1 }}>
-                  <div style={{ fontSize: `${Math.max(11, Math.min(16, height * 0.14))}px`, fontWeight: 800, fontFamily: 'Manrope, sans-serif' }}>{rankStr}</div>
-                  <div style={{ fontSize: `${Math.max(10, Math.min(14, height * 0.12))}px` }}>{suitStr}</div>
+                <div style={{ position: 'absolute', top: 4, left: 5, color: suitColor, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, lineHeight: 1 }}>
+                  <div style={{ fontSize: `${desktopCornerRankSize}px`, fontWeight: 800, fontFamily: 'Manrope, sans-serif' }}>{rankStr}</div>
+                  <SuitPip suit={suit} size={desktopCornerPipSize} color={suitColor} />
                 </div>
 
                 {/* Bottom-right corner index (inverted) */}
-                <div style={{ position: 'absolute', bottom: 4, right: 5, color: suitColor, display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1, transform: 'rotate(180deg)' }}>
-                  <div style={{ fontSize: `${Math.max(11, Math.min(16, height * 0.14))}px`, fontWeight: 800, fontFamily: 'Manrope, sans-serif' }}>{rankStr}</div>
-                  <div style={{ fontSize: `${Math.max(10, Math.min(14, height * 0.12))}px` }}>{suitStr}</div>
+                <div style={{ position: 'absolute', bottom: 4, right: 5, color: suitColor, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, lineHeight: 1, transform: 'rotate(180deg)' }}>
+                  <div style={{ fontSize: `${desktopCornerRankSize}px`, fontWeight: 800, fontFamily: 'Manrope, sans-serif' }}>{rankStr}</div>
+                  <SuitPip suit={suit} size={desktopCornerPipSize} color={suitColor} />
                 </div>
 
                 {/* Center area for pips or court illustration */}
-                <div style={{ position: 'absolute', top: '7%', bottom: '7%', left: '12%', right: '12%' }}>
+                <div style={{ position: 'absolute', top: '12%', bottom: '12%', left: '20%', right: '20%' }}>
                   {(isFaceCard || (rank === 1 && suit === 3)) ? (
                     <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                       <img src={assetUrl(`assets/cards/${faceAsset}`)} alt={rankStr} style={{ width: '100%', height: '100%', objectFit: 'contain', transform: 'scaleX(-1)' }} />
                     </div>
                   ) : rank === 1 ? (
                     <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                      <span style={{ fontSize: `${getDesktopPipSize(1, height)}px`, color: suitColor, userSelect: 'none' }}>{suitStr}</span>
+                      <SuitPip suit={suit} size={Math.round(getDesktopPipSize(1, height))} color={suitColor} />
                     </div>
                   ) : (
                     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                       {getDesktopPipPositions(rank).map((pos, idx) => (
-                        <span
+                        <SuitPip
                           key={idx}
+                          suit={suit}
+                          size={Math.round(getDesktopPipSize(rank, height))}
+                          color={suitColor}
                           style={{
                             position: 'absolute',
                             left: `${pos.x}%`,
                             top: `${pos.y}%`,
                             transform: `translate(-50%, -50%) ${pos.invert ? 'rotate(180deg)' : ''}`,
-                            fontSize: `${getDesktopPipSize(rank, height)}px`,
-                            color: suitColor,
-                            lineHeight: 1,
-                            userSelect: 'none',
                           }}
-                        >
-                          {suitStr}
-                        </span>
+                        />
                       ))}
                     </div>
                   )}

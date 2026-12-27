@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getBackPatternCss, getBackPatternPosition, getBackPatternSize } from "./CardWidget";
+import {
+  getBackPatternCss,
+  getBackPatternPosition,
+  getBackPatternSize,
+  getCompactCardMetrics,
+} from "./CardWidget";
 
 describe("card back pattern helpers", () => {
   it("resolves dragon and celestial to their purchased artwork instead of falling through to the default diamond pattern", () => {
@@ -19,5 +24,26 @@ describe("card back pattern helpers", () => {
   it("resolves bundled image patterns to their asset URLs", () => {
     expect(getBackPatternCss("bicycle")).toBe("url(/assets/cards/back_bicycle.png)");
     expect(getBackPatternCss("mystic")).toBe("url(/assets/cards/back_mystic.png)");
+  });
+});
+
+describe("getCompactCardMetrics", () => {
+  it("keeps mobile center pips well within card bounds on iPhone Pro Max Klondike cards (53x74)", () => {
+    const numberCard = getCompactCardMetrics(53, 74, 7);
+    const aceCard = getCompactCardMetrics(53, 74, 1);
+
+    expect(numberCard.centerPipSize).toBeLessThanOrEqual(53 * 0.5);
+    expect(numberCard.centerPipSize).toBeLessThanOrEqual(74 * 0.38);
+    expect(aceCard.centerPipSize).toBeGreaterThan(numberCard.centerPipSize);
+    expect(aceCard.centerPipSize).toBeLessThanOrEqual(53 * 0.6);
+    expect(aceCard.centerPipSize).toBeLessThanOrEqual(74 * 0.45);
+    expect(numberCard.rankFontSize + numberCard.cornerPipSize + numberCard.insetSide * 2).toBeLessThan(53);
+  });
+
+  it("scales cleanly down for narrow 10-column mobile Spider cards (35x49)", () => {
+    const spiderCard = getCompactCardMetrics(35, 49, 10);
+
+    expect(spiderCard.centerPipSize).toBeLessThanOrEqual(35 * 0.5);
+    expect(spiderCard.rankFontSize + spiderCard.cornerPipSize + spiderCard.insetSide * 2).toBeLessThan(35);
   });
 });
