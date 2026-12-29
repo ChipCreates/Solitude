@@ -50,8 +50,8 @@ jobs:
 
   build-desktop:
     needs: create-release
-    fail-fast: false
     strategy:
+      fail-fast: false
       matrix:
         include:
           - platform: macos-latest
@@ -241,19 +241,19 @@ jobs:
           APK_ROOT="crates/tauri-backend/gen/android/app/build/outputs/apk"
           AAB_ROOT="crates/tauri-backend/gen/android/app/build/outputs/bundle"
 
-          for apk in $(find "$APK_ROOT" -name '*.apk' -path '*/release/*'); do
+          while IFS= read -r -d '' apk; do
             abi=$(basename "$(dirname "$(dirname "$apk")")")
             out="solitude-android-${abi}-${TAG}.apk"
             cp "$apk" "$out"
             gh release upload "$TAG" "$out" --clobber
-          done
+          done < <(find "$APK_ROOT" -name '*.apk' -path '*/release/*' -print0)
 
-          for aab in $(find "$AAB_ROOT" -name '*.aab' -path '*Release/*'); do
+          while IFS= read -r -d '' aab; do
             abi=$(basename "$(dirname "$aab")" | sed 's/Release$//')
             out="solitude-android-${abi}-${TAG}.aab"
             cp "$aab" "$out"
             gh release upload "$TAG" "$out" --clobber
-          done
+          done < <(find "$AAB_ROOT" -name '*.aab' -path '*Release/*' -print0)
 
   publish-release:
     needs: [create-release, build-desktop, build-web-pwa, build-android]
