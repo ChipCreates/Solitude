@@ -39,6 +39,7 @@ export interface Settings {
   scoringMode?: string;
   vegasBankroll?: number;
   golfWrapAround?: boolean;
+  winnableHand?: boolean;
   musicTrackId?: string;
   sfxSetId?: string;
 }

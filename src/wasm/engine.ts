@@ -45,17 +45,19 @@ export interface VariantOptions {
   klondikeDrawMode: number; // 1 or 3
   spiderSuitCount: number; // 1, 2, or 4
   golfWrapAround: boolean;
+  winnableHand: boolean; // Klondike guaranteed-solvable deal
 }
 
 const DEFAULT_VARIANT_OPTIONS: VariantOptions = {
   klondikeDrawMode: 1,
   spiderSuitCount: 4,
   golfWrapAround: false,
+  winnableHand: false,
 };
 
 export function initializeGame(gameTypeCode: number, seed: bigint, options?: Partial<VariantOptions>): boolean {
   const o = { ...DEFAULT_VARIANT_OPTIONS, ...options };
-  return initialize_game(gameTypeCode, seed, o.klondikeDrawMode, o.spiderSuitCount, o.golfWrapAround);
+  return initialize_game(gameTypeCode, seed, o.klondikeDrawMode, o.spiderSuitCount, o.golfWrapAround, o.winnableHand);
 }
 
 export function tapStockWasm(): boolean {

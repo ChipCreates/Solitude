@@ -31,6 +31,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ gameTypeCode }) => {
     scoringMode,
     vegasBankroll,
     golfWrapAround,
+    winnableHand,
     musicEnabled,
     musicVolume,
     musicTrackId,
@@ -54,6 +55,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ gameTypeCode }) => {
     setScoringMode,
     resetVegasBankroll,
     setGolfWrapAround,
+    setWinnableHand,
     setMusicEnabled,
     setMusicVolume,
     setMusicTrackId,
@@ -261,6 +263,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ gameTypeCode }) => {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    <span>Winnable hand</span>
+                    <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.5)" }}>Klondike only: every deal is guaranteed solvable (plays as Draw 1). Other games deal normally.</span>
+                  </div>
+                  <input type="checkbox" checked={winnableHand} onChange={(e) => setWinnableHand(e.target.checked)} style={{ width: "20px", height: "20px", accentColor: "#e9c349" }} />
                 </div>
 
                 <div>

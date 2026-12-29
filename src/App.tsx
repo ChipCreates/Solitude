@@ -141,7 +141,7 @@ export const App: React.FC = () => {
   // (frozen at startNewGame/resumeGame time) -- NOT read from uiStore at
   // save time, since the player could change Draw Mode etc. in Settings
   // mid-game without that affecting the game already in progress.
-  const currentVariantOptionsRef = useRef({ klondikeDrawMode: 1, spiderSuitCount: 4, golfWrapAround: false });
+  const currentVariantOptionsRef = useRef({ klondikeDrawMode: 1, spiderSuitCount: 4, golfWrapAround: false, winnableHand: false });
   const [resumableSave, setResumableSave] = useState<SaveEnvelope | null>(null);
 
   // ─── Keyboard Navigation (Tab: cycle piles, Enter/Space: select) ─────────
@@ -897,6 +897,7 @@ export const App: React.FC = () => {
       klondikeDrawMode: uiState.drawMode,
       spiderSuitCount: spiderSuitCountForDifficulty(uiState.difficulty),
       golfWrapAround: uiState.golfWrapAround,
+      winnableHand: uiState.winnableHand,
     };
     currentVariantOptionsRef.current = variantOptions;
     initializeGame(type, BigInt(Date.now()), variantOptions);
@@ -910,13 +911,14 @@ export const App: React.FC = () => {
     const type = GAME_TYPE_NAMES.indexOf(envelope.game_type);
     if (type === -1) return;
     const vd = envelope.variant_data as {
-      klondikeDrawMode?: number; spiderSuitCount?: number; golfWrapAround?: boolean;
+      klondikeDrawMode?: number; spiderSuitCount?: number; golfWrapAround?: boolean; winnableHand?: boolean;
       stockRecycleCount?: number; history?: unknown;
     };
     const variantOptions = {
       klondikeDrawMode: vd.klondikeDrawMode ?? 1,
       spiderSuitCount: vd.spiderSuitCount ?? 4,
       golfWrapAround: vd.golfWrapAround ?? false,
+      winnableHand: vd.winnableHand ?? false,
     };
     currentVariantOptionsRef.current = variantOptions;
 

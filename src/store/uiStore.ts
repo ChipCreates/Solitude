@@ -38,6 +38,7 @@ export interface SettingsState {
   scoringMode: "standard" | "vegas" | "vegas_cumulative";
   vegasBankroll: number;
   golfWrapAround: boolean;
+  winnableHand: boolean;
   musicEnabled: boolean;
   musicVolume: number;
   musicTrackId: string;
@@ -65,6 +66,7 @@ export interface SettingsState {
   resetVegasBankroll: () => void;
   addToVegasBankroll: (delta: number) => void;
   setGolfWrapAround: (enabled: boolean) => void;
+  setWinnableHand: (enabled: boolean) => void;
   setMusicEnabled: (enabled: boolean) => void;
   setMusicVolume: (vol: number) => void;
   setMusicTrackId: (id: string) => void;
@@ -105,6 +107,7 @@ function settingsSnapshot(state: SettingsState): Settings {
     scoringMode: state.scoringMode,
     vegasBankroll: state.vegasBankroll,
     golfWrapAround: state.golfWrapAround,
+    winnableHand: state.winnableHand,
     musicTrackId: state.musicTrackId,
     sfxSetId: state.sfxSetId,
   };
@@ -148,6 +151,7 @@ export const useUIStore = create<SettingsState>((set, get) => ({
   scoringMode: "standard",
   vegasBankroll: 0,
   golfWrapAround: false,
+  winnableHand: false,
   musicEnabled: false,
   musicVolume: 0.5,
   musicTrackId: MUSIC_TRACKS[0]?.id ?? "",
@@ -175,6 +179,7 @@ export const useUIStore = create<SettingsState>((set, get) => ({
   resetVegasBankroll: () => { set({ vegasBankroll: 0 }); import("../persistence/store").then(({ store }) => store.saveSettings(useProfileStore.getState().activeProfileId, settingsSnapshot(get()))); },
   addToVegasBankroll: (delta) => { set((state) => ({ vegasBankroll: state.vegasBankroll + delta })); import("../persistence/store").then(({ store }) => store.saveSettings(useProfileStore.getState().activeProfileId, settingsSnapshot(get()))); },
   setGolfWrapAround: (golfWrapAround) => { set({ golfWrapAround }); import("../persistence/store").then(({ store }) => store.saveSettings(useProfileStore.getState().activeProfileId, settingsSnapshot(get()))); },
+  setWinnableHand: (winnableHand) => { set({ winnableHand }); import("../persistence/store").then(({ store }) => store.saveSettings(useProfileStore.getState().activeProfileId, settingsSnapshot(get()))); },
   setMusicEnabled: (musicEnabled) => { set({ musicEnabled }); import("../persistence/store").then(({ store }) => store.saveSettings(useProfileStore.getState().activeProfileId, settingsSnapshot(get()))); },
   setMusicVolume: (musicVolume) => { set({ musicVolume }); import("../persistence/store").then(({ store }) => store.saveSettings(useProfileStore.getState().activeProfileId, settingsSnapshot(get()))); },
   setMusicTrackId: (musicTrackId) => { set({ musicTrackId }); import("../persistence/store").then(({ store }) => store.saveSettings(useProfileStore.getState().activeProfileId, settingsSnapshot(get()))); },
@@ -296,6 +301,7 @@ export const useUIStore = create<SettingsState>((set, get) => ({
         scoringMode: (settings.scoringMode as SettingsState["scoringMode"]) ?? "standard",
         vegasBankroll: settings.vegasBankroll ?? 0,
         golfWrapAround: settings.golfWrapAround ?? false,
+        winnableHand: settings.winnableHand ?? false,
         musicTrackId: settings.musicTrackId ?? MUSIC_TRACKS[0]?.id ?? "",
         sfxSetId: settings.sfxSetId ?? DEFAULT_SFX_SET_ID,
 

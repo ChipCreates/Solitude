@@ -36,6 +36,7 @@ pub fn initialize_game(
     klondike_draw_mode: u8,
     spider_suit_count: u8,
     golf_wrap_around: bool,
+    winnable_hand: bool,
 ) -> bool {
     let game_type = match game_type_code {
         0 => GameType::Klondike,
@@ -55,6 +56,7 @@ pub fn initialize_game(
         klondike_draw_mode,
         spider_suit_count,
         golf_wrap_around,
+        winnable_hand,
     };
 
     let mut game = GameFactory::create_game_with_options(game_type, options);

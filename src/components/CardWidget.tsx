@@ -256,7 +256,12 @@ const CardWidgetComponent: React.FC<CardWidgetProps> = ({
         left: 0,
         top: 0,
         pointerEvents: 'none',
-        willChange: 'transform'
+        willChange: 'transform',
+        // Cards are sized in px relative to the card itself; stop iOS
+        // large-font (Dynamic Type) inflation from blowing up rank/pips.
+        // UI text outside cards still honors the system font size.
+        WebkitTextSizeAdjust: '100%',
+        textSizeAdjust: '100%'
       }}
     >
       <div 

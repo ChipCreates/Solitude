@@ -28,6 +28,7 @@ A high-performance, open-source solitaire card game built with **Rust (WASM & Co
 - **AI Solver & Autoplay**: Best-first search solver utilizing `BinaryHeap` heuristics for instant hints and automated solver execution.
 - **Structure-of-Arrays (SoA) Particle System**: 60 FPS HTML5 Canvas victory particle celebrations (Cascade, Fountain, Scatter, Vortex).
 - **Glassmorphism UI**: Premium dark mode design system with customizable felt themes, card backs, and animation speeds.
+- **Winnable Hand (Klondike)**: Settings → Gameplay toggle deals a guaranteed-solvable Klondike hand (plays as Draw 1; other variants deal normally). Cards also ignore iOS large-font scaling so ranks/pips stay sized to the card while UI text honors system font size.
 - **Offline-First & Local-Only**: Zero telemetry, zero tracking, zero external network requests. All data saved locally.
 
 ## Development & Building

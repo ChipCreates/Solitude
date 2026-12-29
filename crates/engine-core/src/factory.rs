@@ -21,6 +21,8 @@ pub struct VariantOptions {
     pub spider_suit_count: u8,
     /// Golf: whether King can wrap onto Ace (or vice versa) on the waste.
     pub golf_wrap_around: bool,
+    /// Klondike: deal a guaranteed-solvable hand (draw-1). Ignored by other variants.
+    pub winnable_hand: bool,
 }
 
 impl Default for VariantOptions {
@@ -29,6 +31,7 @@ impl Default for VariantOptions {
             klondike_draw_mode: 1,
             spider_suit_count: 4,
             golf_wrap_around: false,
+            winnable_hand: false,
         }
     }
 }
@@ -51,7 +54,9 @@ impl GameFactory {
                 } else {
                     DrawMode::One
                 };
-                Box::new(KlondikeGame::new(draw_mode, None))
+                let mut g = KlondikeGame::new(draw_mode, None);
+                g.set_winnable_hand(options.winnable_hand);
+                Box::new(g)
             }
             GameType::Spider => Box::new(SpiderGame::new(options.spider_suit_count)),
             GameType::FreeCell => Box::new(FreeCellGame::new()),

@@ -1,4 +1,7 @@
-use crate::card::{CardId, Rank};
+use crate::card::{Card, CardId, Rank, Suit};
+use rand::seq::SliceRandom;
+use rand::SeedableRng;
+use rand_chacha::ChaCha8Rng;
 use crate::deck::Deck;
 use crate::error::EngineError;
 use crate::game::{GameRules, GameType, HintMove};
@@ -20,6 +23,7 @@ pub struct KlondikeGame {
     piles: Vec<Pile>,
     move_count: u32,
     history: History,
+    winnable_hand: bool,
 }
 
 impl KlondikeGame {
@@ -32,6 +36,7 @@ impl KlondikeGame {
             piles,
             move_count: 0,
             history: History::new(),
+            winnable_hand: false,
         }
     }
 
@@ -68,6 +73,49 @@ impl KlondikeGame {
             }
             _ => None,
         }
+    }
+
+    pub fn set_winnable_hand(&mut self, on: bool) { self.winnable_hand = on; }
+
+    /// Guaranteed-solvable deal: tableau holds A-7 with ranks non-decreasing
+    /// with depth (tops smallest), so foundation order never deadlocks;
+    /// stock holds 8-K drawn in ascending rank order (draw-1). Suits are
+    /// shuffled within each rank by seed, so hands vary but always solve.
+    fn initialize_winnable(&mut self, seed: u64) {
+        self.draw_mode = DrawMode::One;
+        let mut rng = ChaCha8Rng::seed_from_u64(seed);
+        let mk = |suit: Suit, rank: Rank, face_up: bool| {
+            let id = (suit as u8) * 13 + (rank.value() - 1);
+            Card::new(suit, rank, CardId(id), face_up)
+        };
+        // Tableau cards sorted by rank, assigned layer by layer (top first).
+        let mut tab: Vec<Card> = Vec::new();
+        for rank in Rank::ALL.iter().take(7) {
+            let mut suits = Suit::ALL; suits.shuffle(&mut rng);
+            for s in suits { tab.push(mk(s, *rank, false)); }
+        }
+        let mut idx = 0;
+        // depth 0 = tops of all 7 columns, depth 1 = next card down in cols 2..7, etc.
+        let mut columns: Vec<Vec<Card>> = vec![Vec::new(); 7];
+        for depth in 0..7 {
+            for col in depth..7 {
+                columns[col].push(tab[idx].clone()); idx += 1;
+            }
+        }
+        for (col, cards) in columns.into_iter().enumerate() {
+            // cards[0] is top; pile order is bottom..top
+            for (i, mut c) in cards.into_iter().rev().enumerate() {
+                c.face_up = i == col; // last added (top) face up
+                self.piles[6 + col].add_card(c);
+            }
+        }
+        // Stock: 8-K ascending draw order; pile top is last added.
+        let mut stock: Vec<Card> = Vec::new();
+        for rank in Rank::ALL.iter().skip(7) {
+            let mut suits = Suit::ALL; suits.shuffle(&mut rng);
+            for s in suits { stock.push(mk(s, *rank, false)); }
+        }
+        for c in stock.into_iter().rev() { self.piles[0].add_card(c); }
     }
 
     pub fn can_recycle_stock(&self) -> bool {
@@ -118,6 +166,7 @@ impl GameRules for KlondikeGame {
         self.stock_recycle_count = 0;
         self.history.clear();
 
+        if self.winnable_hand { self.initialize_winnable(seed); return; }
         let mut deck = Deck::new(1);
         deck.shuffle(seed);
 
@@ -419,6 +468,36 @@ impl GameRules for KlondikeGame {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn test_winnable_hand_always_solves() {
+        for seed in [1u64, 42, 12345, 999_999] {
+            let mut game = KlondikeGame::new(DrawMode::Three, None);
+            game.set_winnable_hand(true);
+            game.initialize(seed);
+            assert_eq!(game.piles().iter().map(|p| p.len()).sum::<usize>(), 52);
+            for _ in 0..500 {
+                if game.check_win() { break; }
+                let mut moved = false;
+                'outer: for from in std::iter::once(PileRef::new(PileType::Waste, 0))
+                    .chain((0..7).map(|t| PileRef::new(PileType::Tableau, t))) {
+                    let idx = game.get_pile_idx(from).unwrap();
+                    if let Some(top) = game.piles()[idx].top_card().cloned() {
+                        if !top.face_up { continue; }
+                        for f in 0..4 {
+                            let to = PileRef::new(PileType::Foundation, f);
+                            if game.is_valid_move(from, to, &[top.id]) {
+                                game.execute_move(from, to, &[top.id]).unwrap();
+                                moved = true; break 'outer;
+                            }
+                        }
+                    }
+                }
+                if !moved { game.tap_stock().unwrap(); }
+            }
+            assert!(game.check_win(), "winnable seed {seed} must solve");
+        }
+    }
+
     use super::*;
 
     #[test]
