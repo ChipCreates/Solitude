@@ -2,6 +2,8 @@
 
 A high-performance, open-source solitaire card game built with **Rust (WASM & Core Engine)**, **React 18**, and **Tauri 2.0**.
 
+*Part of [Grey Harbor](https://greyharbor.net/games/Solitude/) — free browser games with no ads, accounts, subscriptions, or tracking.*
+
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Web%20%7C%20PWA%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg)
 ![Rust](https://img.shields.io/badge/Rust-1.75+-orange.svg)
